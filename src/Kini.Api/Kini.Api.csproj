@@ -12,12 +12,12 @@
 
   <ItemGroup>
     <!-- Akka.NET -->
-    <PackageReference Include="Akka" Version="1.5.51" />
-    <PackageReference Include="Akka.Hosting" Version="1.5.51" />
-    <PackageReference Include="Akka.Streams" Version="1.5.51" />
+    <PackageReference Include="Akka" Version="1.5.71" />
+    <PackageReference Include="Akka.Hosting" Version="1.5.71" />
+    <PackageReference Include="Akka.Streams" Version="1.5.71" />
 
     <!-- MongoDB -->
-    <PackageReference Include="MongoDB.Driver" Version="3.2.0" />
+    <PackageReference Include="MongoDB.Driver" Version="3.11.2" />
 
     <!-- WebAuthn / FIDO2 -->
     <PackageReference Include="Fido2.AspNet" Version="4.0.1" />
@@ -32,9 +32,7 @@
   <!-- Generate C# DTOs from the OpenAPI spec on every build. -->
   <Target Name="GenerateContracts" BeforeTargets="BeforeBuild">
     <Message Text="Generating C# DTOs from spec/api.openapi.yaml..." Importance="high" />
-    <Exec Command="$(NSwagExe_Net100) run nswag.json"
-          WorkingDirectory="$(MSBuildProjectDirectory)"
-          IgnoreExitCode="false" />
+    <Exec Command="$(NSwagExe_Net100) run nswag.json" WorkingDirectory="$(MSBuildProjectDirectory)" IgnoreExitCode="false" />
   </Target>
 
 </Project>

@@ -83,12 +83,12 @@ jobs:
           sha256sum "$BIN" | tee "$BIN.sha256"
 
       - name: Attest build provenance
-        uses: actions/attest-build-provenance@v1
+        uses: actions/attest-build-provenance@v4
         with:
           subject-path: 'dist/kini-${{ matrix.target.suffix }}${{ matrix.target.ext }}'
 
       - name: Upload artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: cli-${{ matrix.target.suffix }}
           path: |
@@ -130,7 +130,7 @@ jobs:
           fi
 
       - name: GHCR login
-        uses: docker/login-action@v3
+        uses: docker/login-action@v4
         with:
           registry: ${{ env.REGISTRY }}
           username: ${{ github.actor }}
@@ -164,7 +164,7 @@ jobs:
           cache-to: type=gha,mode=max
 
       - name: Attest build provenance (pushed to registry)
-        uses: actions/attest-build-provenance@v1
+        uses: actions/attest-build-provenance@v4
         with:
           subject-name: ${{ steps.owner.outputs.image }}
           subject-digest: ${{ steps.push.outputs.digest }}
@@ -179,14 +179,14 @@ jobs:
     if: github.event_name == 'push'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           path: dist
           pattern: cli-*
           merge-multiple: true
 
       - name: Release
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           files: |
             dist/kini-*
