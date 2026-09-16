@@ -1,3 +1,4 @@
+using System.Threading.RateLimiting;
 using Akka.Hosting;
 using Fido2NetLib;
 using Kini.Api.ApiTokens;
@@ -5,6 +6,7 @@ using Kini.Api.Audit;
 using Kini.Api.Authentication.Challenges;
 using Kini.Api.Authentication.Credentials;
 using Kini.Api.Authentication.Identities;
+using Kini.Api.Authentication.Recovery;
 using Kini.Api.Authentication.Registration;
 using Kini.Api.Authentication.Sessions;
 using Kini.Api.Authentication.SignIn;
@@ -12,6 +14,8 @@ using Kini.Api.Keys;
 using Kini.Api.Mongo;
 using Kini.Api.Organizations;
 using Kini.Api.WellKnown;
+using Microsoft.AspNetCore.HttpOverrides;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.Extensions.Options;
 using MongoDB.Driver;
 
@@ -47,6 +51,7 @@ builder.Services.AddSingleton<KeysCollection>();
 builder.Services.AddSingleton<ApiTokensCollection>();
 builder.Services.AddSingleton<AuditCollection>();
 builder.Services.AddSingleton<AuditLog>();
+builder.Services.AddSingleton<RecoveryCodesCollection>();
 
 // --- Authentication helpers --------------------------------------------
 builder.Services.AddSingleton<IssueSession>();
@@ -64,6 +69,30 @@ builder.Services.AddFido2(options =>
         builder.Configuration.GetSection("WebAuthn:Origins").Get<string[]>()
             ?? new[] { "http://localhost:5001", "http://localhost:5173" });
     options.TimestampDriftTolerance = 300_000;
+});
+
+// --- Rate limiting -------------------------------------------------------
+var rlPermitLimit = builder.Configuration.GetValue("RateLimiting:PermitLimit", 10);
+var rlWindowSeconds = builder.Configuration.GetValue("RateLimiting:WindowSeconds", 60);
+builder.Services.AddRateLimiter(options =>
+{
+    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    options.OnRejected = async (ctx, ct) =>
+    {
+        ctx.HttpContext.Response.ContentType = "application/json";
+        await ctx.HttpContext.Response.WriteAsJsonAsync(
+            new { code = "rate_limited", message = "Too many requests. Try again shortly." }, ct);
+    };
+    options.AddPolicy("anonymous-auth", ctx =>
+        RateLimitPartition.GetFixedWindowLimiter(
+            ctx.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+            _ => new FixedWindowRateLimiterOptions
+            {
+                PermitLimit = rlPermitLimit,
+                Window = TimeSpan.FromSeconds(rlWindowSeconds),
+                QueueLimit = 0,
+                AutoReplenishment = true,
+            }));
 });
 
 // --- Akka.NET (one actor system; per-slice actors registered inline) ----
@@ -101,9 +130,32 @@ using (var cts = new CancellationTokenSource(TimeSpan.FromSeconds(30)))
     await scope.ServiceProvider.GetRequiredService<KeysCollection>().EnsureIndexes(cts.Token);
     await scope.ServiceProvider.GetRequiredService<ApiTokensCollection>().EnsureIndexes(cts.Token);
     await scope.ServiceProvider.GetRequiredService<AuditCollection>().EnsureIndexes(cts.Token);
+    await scope.ServiceProvider.GetRequiredService<RecoveryCodesCollection>().EnsureIndexes(cts.Token);
 }
 
 // --- HTTP pipeline ------------------------------------------------------
+app.UseForwardedHeaders(new ForwardedHeadersOptions
+{
+    ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto,
+});
+
+app.UseExceptionHandler(err => err.Run(async ctx =>
+{
+    ctx.Response.StatusCode = 500;
+    ctx.Response.ContentType = "application/json";
+    await ctx.Response.WriteAsJsonAsync(new { code = "internal_error" });
+}));
+
+app.Use(async (ctx, next) =>
+{
+    ctx.Response.Headers["Content-Security-Policy"] =
+        "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; " +
+        "font-src 'self'; img-src 'self' data: https://www.gravatar.com; " +
+        "connect-src 'self'; frame-ancestors 'none'; base-uri 'self'";
+    await next();
+});
+
+app.UseRateLimiter();
 app.UseStaticFiles();
 
 // Resolve bearer tokens to Sessions on every request. Endpoints opt in to
@@ -123,6 +175,7 @@ app.MapKeysEndpoints();
 app.MapWellKnownEndpoints();
 app.MapApiTokensEndpoints();
 app.MapAuditEndpoints();
+app.MapRecoveryEndpoints();
 
 // SPA fallback (catches anything not matched above; serves index.html for client-side routing)
 app.MapFallbackToFile("index.html");

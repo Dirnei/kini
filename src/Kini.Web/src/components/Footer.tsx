@@ -28,8 +28,8 @@ export function Footer() {
         <div className="md:col-span-2">
           <h4 className="eyebrow mb-4">Docs</h4>
           <ul className="space-y-2 text-sm">
-            <li><a className="hover:text-[var(--color-oxblood)] transition-colors" href="http://localhost:8080/docs/api.html">API</a></li>
-            <li><a className="hover:text-[var(--color-oxblood)] transition-colors" href="http://localhost:8080/docs/well-known.html">Well-known</a></li>
+            <li><a className="hover:text-[var(--color-oxblood)] transition-colors" href="/docs/api.html">API</a></li>
+            <li><a className="hover:text-[var(--color-oxblood)] transition-colors" href="/docs/well-known.html">Well-known</a></li>
           </ul>
         </div>
 

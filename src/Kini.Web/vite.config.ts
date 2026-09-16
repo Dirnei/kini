@@ -19,6 +19,7 @@ export default defineConfig({
       '/v1':          'http://localhost:5000',
       '/.well-known': 'http://localhost:5000',
       '/healthz':     'http://localhost:5000',
+      '/docs':        'http://localhost:8080',
     },
   },
   build: {

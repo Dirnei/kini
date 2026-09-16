@@ -429,6 +429,45 @@ paths:
           description: Assertion did not verify.
         default: { $ref: '#/components/responses/Error' }
 
+  # --- Recovery codes ----------------------------------------------------
+  /v1/auth/recovery/generate:
+    post:
+      tags: [auth]
+      operationId: generateRecoveryCodes
+      summary: Generate 8 single-use recovery codes. Replaces any existing set.
+      description: |
+        Returns 8 plaintext codes formatted as `XXXX-XXXX`. Store them safely —
+        the server keeps only SHA-256 hashes. Calling this again replaces the
+        previous set (all unused codes are deleted first).
+      responses:
+        '200':
+          description: Recovery codes generated
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/RecoveryCodesResponse' }
+        default: { $ref: '#/components/responses/Error' }
+
+  /v1/auth/recovery/verify:
+    post:
+      tags: [auth]
+      operationId: redeemRecoveryCode
+      summary: Sign in using a single-use recovery code.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/RecoveryVerifyRequest' }
+      responses:
+        '200':
+          description: Authenticated — returns a session with bearer token.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SessionWithToken' }
+        '401':
+          description: Invalid or already-used code.
+        default: { $ref: '#/components/responses/Error' }
+
   # --- Credentials (auth-required) ---------------------------------------
   /v1/auth/credentials/ssh:
     get:
@@ -1095,3 +1134,24 @@ components:
         options:
           type: object
           additionalProperties: true
+
+    # --- Recovery codes ---------------------------------------------------
+    RecoveryCodesResponse:
+      type: object
+      required: [codes]
+      properties:
+        codes:
+          type: array
+          items: { type: string, example: 'ABCD-1234' }
+          minItems: 8
+          maxItems: 8
+          description: Eight single-use plaintext codes. Store safely — shown once.
+
+    RecoveryVerifyRequest:
+      type: object
+      required: [email, code]
+      properties:
+        email: { type: string, format: email }
+        code:
+          type: string
+          description: A recovery code, with or without the dash (e.g. ABCD-1234 or ABCD1234).

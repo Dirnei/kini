@@ -37,4 +37,6 @@ public static class AuditAction
     public const string SessionRevoked        = "session.revoked";
     public const string ApiTokenCreated       = "apitoken.created";
     public const string ApiTokenRevoked       = "apitoken.revoked";
+    public const string RecoveryGenerated     = "recovery.generated";
+    public const string RecoveryUsed          = "recovery.used";
 }

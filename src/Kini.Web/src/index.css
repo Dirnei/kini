@@ -1,3 +1,9 @@
+@import "@fontsource-variable/fraunces/full.css";
+@import "@fontsource-variable/fraunces/full-italic.css";
+@import "@fontsource-variable/mona-sans/wdth.css";
+@import "@fontsource-variable/mona-sans/wdth-italic.css";
+@import "@fontsource-variable/jetbrains-mono/wght.css";
+@import "@fontsource-variable/jetbrains-mono/wght-italic.css";
 @import "tailwindcss";
 
 /* ----------------------------------------------------------------------
@@ -6,9 +12,9 @@
  * -------------------------------------------------------------------- */
 @theme {
   /* Typography */
-  --font-display: "Fraunces", "Iowan Old Style", "Apple Garamond", Georgia, serif;
-  --font-body: "Mona Sans", "Inter Tight", system-ui, sans-serif;
-  --font-mono: "JetBrains Mono", "SFMono-Regular", Menlo, monospace;
+  --font-display: "Fraunces Variable", "Fraunces", "Iowan Old Style", "Apple Garamond", Georgia, serif;
+  --font-body: "Mona Sans Variable", "Mona Sans", "Inter Tight", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono Variable", "JetBrains Mono", "SFMono-Regular", Menlo, monospace;
 
   /* Palette — warm and intentional. */
   --color-parchment: #f4ecd8;

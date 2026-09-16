@@ -2,7 +2,7 @@
 
 A living list of what's not yet done. Reorganize and check off as we go.
 
-Last updated: 2026-06-15 (after CI + Release workflows with trusted publishing).
+Last updated: 2026-09-16 (after production-hardening pass).
 
 ---
 
@@ -13,7 +13,7 @@ Last updated: 2026-06-15 (after CI + Release workflows with trusted publishing).
 - [ ] **Transitive-dep CVE warnings.** `MongoDB.Driver 3.2.0` pulls in `SharpCompress 0.30.1` (moderate) and `Snappier 1.0.0` (high). Not exploitable in our usage but worth a `<PackageReference VersionOverride>` to nudge them up.
 - [ ] **Better error UX.** Inline `<div className="text-oxblood-deep">…</div>` everywhere works but is ugly. Single toast component, surfaced from a query/mutation hook, would clean it up across `/app/*`.
 - [ ] **Key expiry enforcement.** `Key.ExpiresAt` is stored on publish but the `.keys` / `.gpg` / WKD endpoints don't filter on it. One-line `Builders<Key>.Filter.And(... ExpiresAt > now OR null)` per query.
-- [ ] **Vendor the web fonts.** `index.html` still links Fraunces / Mona Sans / JetBrains Mono from `fonts.googleapis.com`. Swap to `@fontsource/*` before any GDPR-sensitive launch.
+- [x] **Vendor the web fonts.** ~~`index.html` still links Fraunces / Mona Sans / JetBrains Mono from `fonts.googleapis.com`.~~ Done — swapped to `@fontsource-variable/*` npm packages, fonts bundled by Vite.
 - [ ] **SPA bundle split.** ~351 KB JS is one chunk. `React.lazy` per page (Landing / Sign-in / Sign-up / App) shrinks the landing-page first paint.
 - [x] **README on root.** ~~Currently a minimal pointer.~~ Done in `edb1c7b` — describes the stack, points at CONTRIBUTING + roadmap.
 
@@ -45,7 +45,7 @@ Last updated: 2026-06-15 (after CI + Release workflows with trusted publishing).
 - [x] **Reproducible Go binary builds.** Done. `.github/workflows/release.yml` on tag-push (`v*`) cross-compiles `kini-cli` for darwin/linux/windows × amd64/arm64, with `-trimpath -ldflags "-s -w"`; each binary gets a SLSA build-provenance attestation via `actions/attest-build-provenance@v1` and a SHA-256 checksum file. Released via `softprops/action-gh-release`. macOS code-signing is still on Christian's side (needs an Apple Developer ID); the attestation is the cryptographic-integrity story for now.
 - [ ] **Multi-arch container image + provenance.** _Already part of release.yml_ — multi-arch (linux/amd64+arm64) push to `ghcr.io/<owner>/kini-api` with `actions/attest-build-provenance@v1 push-to-registry: true`. Verify with `gh attestation verify oci://ghcr.io/<owner>/kini-api:<tag> --repo <owner>/kini`. (Listed here because it pairs with the binary builds; the work is done.)
 - [ ] **Observability.** Structured logs, OpenTelemetry traces, a `/metrics` endpoint. Nothing here is on fire but anyone running this in prod will want it on day 1.
-- [ ] **Rate limiting.** Sign-in challenge endpoint is currently unauth + unlimited. ASP.NET Core's `RateLimiter` middleware, IP-bucketed.
+- [x] **Rate limiting.** ~~Sign-in challenge endpoint is currently unauth + unlimited.~~ Done — fixed-window per-IP rate limiter on all anonymous auth endpoints (`/v1/auth/ssh/*`, `/v1/auth/webauthn/*`, `/v1/sign-up`, `/v1/auth/recovery/*`). Configurable via `RateLimiting:PermitLimit` and `RateLimiting:WindowSeconds`.
 - [ ] **Backup / restore for Mongo.** `mongodump`/`mongorestore` in a cron container; or hand it off to whatever managed Mongo we end up on.
 
 ## Open-source / community
