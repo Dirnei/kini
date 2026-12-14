@@ -26,7 +26,7 @@ RUN npm run build
 # Vite writes to /repo/src/Kini.Api/wwwroot per vite.config outDir.
 
 # ===== Stage 2: API build =================================================
-FROM mcr.microsoft.com/dotnet/sdk:10.0 AS api-build
+FROM mcr.microsoft.com/dotnet/sdk:11.0 AS api-build
 WORKDIR /repo
 
 COPY src/Kini.Api/ ./src/Kini.Api/
