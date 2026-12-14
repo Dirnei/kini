@@ -17,7 +17,7 @@
     <PackageReference Include="Akka.Streams" Version="1.5.71" />
 
     <!-- MongoDB -->
-    <PackageReference Include="MongoDB.Driver" Version="3.11.2" />
+    <PackageReference Include="MongoDB.Driver" Version="3.14.1" />
 
     <!-- WebAuthn / FIDO2 -->
     <PackageReference Include="Fido2.AspNet" Version="4.0.1" />
